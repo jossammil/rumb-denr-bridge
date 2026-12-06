@@ -154,7 +154,12 @@ export function connect(room) {
       mapKey: meta.geometry ? null : JSON.parse(to.value),
     };
     ui.status("Preparing the R object and sending it to RUMB…");
-    payload.data = await readObject(payload.object, meta.geometry);
+    const useParquet = !!(
+      channel.peerCapabilities?.parquet && catalog?.capabilities?.parquet
+    );
+    const encoded = await readObject(payload.object, meta.geometry, useParquet);
+    if (encoded.parquet) payload.parquet = encoded.parquet;
+    else payload.data = encoded.data;
     const receipt = await channel.request("layer", payload);
     denr.consoleView.system(receipt);
     ui.dialog.close();

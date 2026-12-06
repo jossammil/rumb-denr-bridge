@@ -2,6 +2,8 @@ export const ROOT = "https://jossammil.github.io/rumb-denr-bridge/";
 export const DENR = "https://jossammil.github.io/denr/";
 export const maxFeatures = 50000;
 export const maxBytes = 32 * 1024 * 1024;
+export const maxParquetBytes = 128 * 1024 * 1024;
+export const capabilities = Object.freeze({ version: 1, parquet: true });
 
 // Each setup link pairs one bridge page with one DENR session. Only fixed
 // message types are handled. The channel never carries executable code.
@@ -11,6 +13,7 @@ export function openChannel(room, side, receive, changed) {
   const ch = new BroadcastChannel("rumb-denr-v1-" + room);
   const id = crypto.randomUUID();
   let peer = null,
+    peerCaps = {},
     lastSeen = 0,
     working = false;
   const pending = new Map();
@@ -19,6 +22,7 @@ export function openChannel(room, side, receive, changed) {
   }
   function disconnect() {
     peer = null;
+    peerCaps = {};
     for (const wait of pending.values())
       wait.reject(
         Error(
@@ -26,12 +30,12 @@ export function openChannel(room, side, receive, changed) {
         ),
       );
     pending.clear();
-    changed(false);
+    changed(false, peerCaps);
   }
   function hello() {
     if (peer && Date.now() - lastSeen > 150000 && !pending.size && !working)
       disconnect();
-    post("hello", { to: peer });
+    post("hello", { to: peer, capabilities });
   }
   ch.onmessage = async ({ data: m }) => {
     if (
@@ -43,11 +47,13 @@ export function openChannel(room, side, receive, changed) {
       return;
     if (m.type === "hello" || m.type === "ack") {
       lastSeen = Date.now();
+      if (m.capabilities && typeof m.capabilities === "object")
+        peerCaps = m.capabilities;
       if (!peer) {
         peer = m.id;
-        changed(true);
+        changed(true, peerCaps);
       }
-      if (m.type === "hello") post("ack", { to: peer });
+      if (m.type === "hello") post("ack", { to: peer, capabilities });
       return;
     }
     if (!peer) return;
@@ -88,6 +94,9 @@ export function openChannel(room, side, receive, changed) {
   hello();
   return {
     close,
+    get peerCapabilities() {
+      return peerCaps;
+    },
     request(action, value) {
       if (!peer)
         return Promise.reject(
@@ -202,9 +211,14 @@ export function checkedRows(n) {
   if (!n) throw Error("There are no features or rows to transfer.");
   if (n > maxFeatures) throw Error("Choose a subset of up to 50,000 rows.");
 }
-export function checkBytes(n) {
-  if (n > maxBytes)
+export function checkBytes(n, parquet = false) {
+  const limit = parquet ? maxParquetBytes : maxBytes;
+  if (n > limit)
     throw Error(
-      "Choose fewer features or fields. One transfer can carry up to 32 MiB.",
+      "Choose fewer features or fields. One " +
+        (parquet ? "Parquet" : "JSON") +
+        " transfer can carry up to " +
+        Math.round(limit / 1048576) +
+        " MiB.",
     );
 }

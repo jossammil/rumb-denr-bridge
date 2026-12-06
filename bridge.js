@@ -10,6 +10,9 @@ function app() {
   if (!a) throw Error("Wait for RUMB to finish opening.");
   return a;
 }
+function mapBridge() {
+  return $("map").contentWindow?.rumb?.bridge || null;
+}
 function note(message, error = false) {
   $("activity").textContent = message;
   $("activity").dataset.error = String(error);
@@ -18,9 +21,10 @@ const channel = openChannel(
   room,
   "map",
   async (action, payload) => {
-    if (action === "targets") return targets(app());
+    const b = mapBridge();
+    if (action === "targets") return b ? b.targets() : targets(app());
     if (action === "layer") {
-      const msg = await putLayer(app(), payload);
+      const msg = b ? (await b.putLayer(payload)).message : await putLayer(app(), payload);
       note(msg);
       return msg;
     }
@@ -109,12 +113,21 @@ ui.handle(async () => {
       "Use a name beginning with a letter, with letters, digits, dots or underscores.",
     );
   ui.status("Sending to DENR…");
-  const payload = await exportLayer(
-    a,
-    l,
-    scope.value === "selected",
-    format.value === "geometry",
-  );
+  const b = mapBridge();
+  const payload = b
+    ? await b.exportLayer({
+        layerId,
+        selected: scope.value === "selected",
+        format: format.value,
+        transport: "auto",
+        peerParquet: !!channel.peerCapabilities?.parquet,
+      })
+    : await exportLayer(
+        a,
+        l,
+        scope.value === "selected",
+        format.value === "geometry",
+      );
   const receipt = await channel.request("object", {
     ...payload,
     name: name.value,
