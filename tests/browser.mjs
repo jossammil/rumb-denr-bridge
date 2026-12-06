@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { chromium, webkit } from "playwright";
 const root = "https://jossammil.github.io/rumb-denr-bridge/";
-const live = process.argv.includes("--live");
 const engine = process.argv.includes("--webkit") ? webkit : chromium;
+const live = engine === webkit || process.argv.includes("--live");
 const browser = await engine.launch(
   engine === chromium
     ? { channel: "chrome", args: ["--enable-unsafe-swiftshader"] }
@@ -54,7 +54,7 @@ try {
   const run = async (code) =>
     d.evaluate((code) => window.denr.runCode(code, { switchTo: false }), code);
   stage = "activate helper from the editor";
-  await d.locator('.run-icon:visible').first().click();
+  await d.locator(".run-icon:visible").first().click();
   await m.waitForFunction(
     () =>
       document.querySelector("#connection").textContent === "DENR connected",
@@ -149,6 +149,22 @@ try {
       window.denr.session.evalString('paste(inherits(areas,"sf"),nrow(areas))'),
     ),
     "TRUE 1",
+  );
+  stage = "polygon from R used as the next join target";
+  await send("areas", "score");
+  const areaId = await m.evaluate(
+    () => document.querySelector("#map").contentWindow.rumb.state.active,
+  );
+  await run("from_area <- data.frame(GEOID=areas$GEOID, score=12L)");
+  await send("from_area", "score");
+  assert.equal((await map())[0].score, 12);
+  assert.equal(
+    await m.evaluate(
+      () =>
+        document.querySelector("#map").contentWindow.rumb.app.layer().denrBridge
+          .target,
+    ),
+    areaId,
   );
   stage = "new point geometry from R";
   await run(

@@ -14,6 +14,7 @@ export function usable(layer) {
     layer?.collection?.features?.length &&
     !layer.raster &&
     !layer.web?.raster &&
+    !layer.meta?.tiled &&
     !layer.tiled
   );
 }
@@ -23,7 +24,7 @@ export function targets(app) {
   const list = [];
   for (const id of ids) {
     const layer = app.layerById(id);
-    if (!usable(layer) || layer.denrBridge) continue;
+    if (!usable(layer)) continue;
     const fields = fieldsOf(rowsOf(layer.collection.features));
     list.push({
       id,
