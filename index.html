@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>RUMB + DENR · Map bridge</title>
+    <link rel="stylesheet" href="./bridge.css" />
+  </head>
+  <body class="bridge-page">
+    <header class="bridge-bar">
+      <h1>
+        <span class="bridge-mark" aria-hidden="true">⇄</span> RUMB
+        <span class="plus">+</span> DENR
+      </h1>
+      <span id="connection" role="status">Helper disconnected</span>
+      <nav aria-label="Bridge actions">
+        <a
+          id="open-denr"
+          class="control"
+          target="denr-bridge-session"
+          rel="noopener"
+          >Open DENR with helper</a
+        >
+        <button id="copy-link" disabled>Copy setup link</button>
+        <button id="send-to-denr" class="primary" disabled>Send to DENR</button>
+        <button
+          id="help"
+          aria-label="Bridge instructions"
+          title="Bridge instructions"
+        >
+          Help
+        </button>
+      </nav>
+    </header>
+    <div id="activity" aria-live="polite">
+      In DENR, add the helper to your workspace and run rumb_bridge.R once.
+    </div>
+    <iframe
+      id="map"
+      title="RUMB map workspace"
+      src="https://jossammil.github.io/rumb/"
+    ></iframe>
+    <dialog id="instructions" class="bridge-dialog">
+      <form method="dialog">
+        <h2>Connect your workspace</h2>
+        <ol>
+          <li>
+            Choose <strong>Open DENR with helper</strong>. If DENR is already
+            open, paste the setup link into its address bar.
+          </li>
+          <li>
+            Choose <strong>Add to this workspace</strong>, open the newly added
+            <strong>rumb_bridge.R</strong> and run the whole script.
+          </li>
+          <li>
+            Use <strong>Send to RUMB</strong> in DENR’s Environment panel, or
+            <strong>Send to DENR</strong> above this map.
+          </li>
+        </ol>
+        <p>
+          Keep both tabs open in the same browser profile. After reloading the
+          bridge page, use its fresh setup link. Geometry transfers install the
+          sf package in DENR on first use.
+        </p>
+        <button class="primary">Close</button>
+      </form>
+    </dialog>
+    <script type="module" src="./bridge.js"></script>
+  </body>
+</html>

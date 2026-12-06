@@ -1,0 +1,190 @@
+.bridge-page {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  color: #eaf5f3;
+  background: #142f32;
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+}
+.bridge-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 1.15rem;
+  flex-wrap: wrap;
+}
+.bridge-bar h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.38em;
+  margin: 0;
+  font-size: 1.17rem;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+.bridge-mark {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #6b9691;
+  color: #a5ead1;
+  border-radius: 6px;
+  width: 1.8rem;
+  height: 1.8rem;
+  font: 1.4rem/1 system-ui;
+}
+.bridge-bar .plus {
+  color: #8bb4ac;
+}
+.bridge-bar nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#connection {
+  font-size: 0.88rem;
+  color: #c4d8d3;
+}
+#activity {
+  color: #c5dfd7;
+  background: #213d3e;
+  padding: 0.3rem 1.15rem;
+  font-size: 0.87rem;
+  min-height: 1.35em;
+  overflow-wrap: anywhere;
+}
+#activity[data-error="true"] {
+  background: #633630;
+  color: white;
+}
+#map {
+  border: 0;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  background: white;
+}
+.bridge-bar button,
+.bridge-bar .control,
+.bridge-dialog button,
+.denr-bridge-trigger {
+  font:
+    600 0.88rem/1.35 system-ui,
+    sans-serif;
+  border-radius: 5px;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+  border: 1px solid #68837f;
+}
+.bridge-bar button,
+.bridge-bar .control {
+  color: #edf6f4;
+  background: #233e41;
+  text-decoration: none;
+}
+.bridge-bar .primary,
+.bridge-dialog .primary,
+.denr-bridge-trigger {
+  background: #adf0cc;
+  color: #123a31;
+  border: 1px solid #78bb9a;
+}
+.bridge-bar button:hover,
+.bridge-bar a:hover,
+.bridge-dialog button:hover,
+.denr-bridge-trigger:hover {
+  filter: brightness(1.08);
+}
+.bridge-bar button:disabled,
+.bridge-dialog button:disabled,
+.bridge-bar .control:not([href]) {
+  opacity: 0.55;
+  cursor: default;
+}
+.bridge-dialog {
+  color-scheme: light;
+  box-sizing: border-box;
+  color: #19322f;
+  background: #fff;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  border: 1px solid #899e99;
+  border-radius: 10px;
+  padding: 1.35rem;
+  width: min(29rem, 94vw);
+  max-height: 88vh;
+  box-shadow: 0 18px 65px #102a2d40;
+}
+.bridge-dialog::backdrop {
+  background: #12272166;
+}
+.bridge-dialog form {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+}
+.bridge-dialog h2 {
+  font:
+    650 1.3rem/1.25 system-ui,
+    sans-serif;
+  margin: 0;
+}
+.bridge-dialog ol,
+.bridge-dialog p {
+  margin: 0.15rem 0;
+}
+.bridge-dialog label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 550;
+  font-size: 0.92rem;
+}
+.bridge-dialog select,
+.bridge-dialog input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.47rem;
+  border: 1px solid #97a9a6;
+  background: #fff;
+  color: #18332d;
+  border-radius: 4px;
+  font: 1rem/1.3 system-ui;
+}
+.bridge-dialog [hidden] {
+  display: none !important;
+}
+.bridge-dialog .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.bridge-dialog .message {
+  color: #37574e;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.bridge-dialog .message[data-error="true"] {
+  color: #983b29;
+}
+.bridge-dialog button {
+  background: #f1f5f3;
+  color: #19342e;
+}
+.denr-bridge-trigger {
+  white-space: nowrap;
+  padding: 0.28rem 0.48rem;
+}
+@media (max-width: 950px) {
+  .bridge-bar {
+    gap: 0.45rem;
+  }
+  .bridge-bar nav {
+    margin-left: 0;
+  }
+}
